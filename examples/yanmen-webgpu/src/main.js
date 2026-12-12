@@ -1,6 +1,6 @@
 import * as T from "three/webgpu";
 import { actor, V } from "./actor.js";
-import { score, effects } from "./combat.js";
+import { score, effects, LOOP, CLASH } from "./combat.js";
 import { world, halo } from "./world.js";
 import { sound } from "./sound.js";
 const params = new URLSearchParams(location.search),
@@ -14,7 +14,7 @@ const renderer = new T.WebGPURenderer({
 });
 const music = sound(),
   clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-let t = 1.89,
+let t = 0,
   rate = 1,
   playing = !params.has("still"),
   yaw = 0,
@@ -45,8 +45,8 @@ function controls(canvas) {
     t = x;
     play(true);
   };
-  $("palm").onclick = () => go(t > 7.9 && t < 10.2 ? 0.05 : 8.18);
-  $("stars").onclick = () => go(1.21);
+  $("palm").onclick = () => go(t > 0.3 && t < 5.8 ? 5.78 : 0);
+  $("stars").onclick = () => go(2.26);
   $("play").onclick = () => play(!playing);
   $("restart").onclick = () => {
     yaw = pitch = 0;
@@ -149,7 +149,7 @@ async function start() {
     return;
   }
   const update = world(scene),
-    vfx = effects(scene);
+    vfx = effects(scene, [q, m]);
   function resize() {
     const a = innerWidth / innerHeight,
       scale = Math.min(
@@ -178,10 +178,10 @@ async function start() {
     const close = st.close,
       trauma = st.impact;
     const ang = yaw + 0.041 * Math.sin((time * Math.PI) / 3),
-      rise = 0.152 + pitch + 0.052 * close;
-    const radius = 314 * (1 - 0.21 * close) * zoom;
+      rise = 0.135 + pitch + 0.052 * close - 0.036 * st.panorama;
+    const radius = (377 + 119 * st.panorama - 101 * close) * zoom;
     camera.fov = (360 / Math.PI) * Math.atan(0.245 * fit);
-    const focus = 38 + st.q.air * 0.37 - 3 * close;
+    const focus = 44 + st.panorama * 18 - 8 * close;
     const drift = 0.45 * trauma * Math.sin(time * 113);
     camera.position.set(
       radius * Math.sin(ang),
@@ -191,22 +191,22 @@ async function start() {
     camera.lookAt(drift, 0, focus + trauma * 0.39 * Math.cos(time * 99));
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-    update(time);
+    update(time, st.panorama);
     const hands = [q.pose(time, st.q), m.pose(time, st.m)];
     for (const a of [q, m]) snap(a.group, canvas.width, canvas.height);
     vfx(time, st, hands, [q, m]);
     const lost = (n) =>
-      clamp((time - n) * 6, 0, 1) * clamp((12 - time) * 1.8, 0, 1);
+      clamp((time - n) * 6, 0, 1) * clamp((LOOP - time) * 1.8, 0, 1);
     $("left").style.setProperty(
       "--full",
-      100 - lost(3.46) * 12 - lost(6.53) * 7 + "%",
+      100 - lost(CLASH) * 12 - lost(15.53) * 7 + "%",
     );
     $("right").style.setProperty(
       "--full",
-      100 - lost(5.7) * 9 - lost(9.6) * 18 + "%",
+      100 - lost(CLASH) * 14 - lost(14.7) * 9 + "%",
     );
     $("palm").classList.toggle("active", st.charge > 0.5);
-    $("stars").classList.toggle("active", st.ring > 0.5);
+    $("stars").classList.toggle("active", st.ring + st.core > 0.5);
     return st;
   };
   async function frame(time) {
@@ -245,8 +245,8 @@ async function start() {
     if (!document.hidden && (playing || dirty)) {
       if (playing) {
         const prev = t,
-          slow = (t > 1.61 && t < 2.34) || (t > 9.28 && t < 9.64) ? 0.48 : 1;
-        t = (t + dt * rate * slow) % 12;
+          slow = t > 7.72 && t < 8.43 ? 0.53 : 1;
+        t = (t + dt * rate * slow) % LOOP;
         music.tick(prev, t, score(t).hits);
       }
       dirty = false;

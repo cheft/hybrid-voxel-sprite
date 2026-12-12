@@ -4,16 +4,16 @@
   "tool": "svox_cli.py 1.0.0",
   "parts": {
     "body": {
-      "solidVoxels": 5629,
-      "thinFraction": 0.0057,
+      "solidVoxels": 7753,
+      "thinFraction": 0.0101,
       "normals": {
-        "solidVoxels": 5629,
-        "surfaceVoxels": 1586,
+        "solidVoxels": 7753,
+        "surfaceVoxels": 2160,
         "unitFrac": 1.0,
         "outwardFrac": 1.0,
         "aoMin": 0.1216,
-        "aoMean": 0.9087,
-        "dilatedShellVoxels": 2557
+        "aoMean": 0.8469,
+        "dilatedShellVoxels": 3369
       }
     },
     "head": {
@@ -56,16 +56,16 @@
       }
     },
     "thighL": {
-      "solidVoxels": 1453,
+      "solidVoxels": 1093,
       "thinFraction": 0.0,
       "normals": {
-        "solidVoxels": 1453,
-        "surfaceVoxels": 566,
+        "solidVoxels": 1093,
+        "surfaceVoxels": 470,
         "unitFrac": 1.0,
         "outwardFrac": 1.0,
         "aoMin": 0.2745,
-        "aoMean": 0.9159,
-        "dilatedShellVoxels": 929
+        "aoMean": 0.8644,
+        "dilatedShellVoxels": 905
       }
     },
     "legL": {
@@ -134,16 +134,16 @@
       }
     },
     "thighR": {
-      "solidVoxels": 1453,
+      "solidVoxels": 1093,
       "thinFraction": 0.0,
       "normals": {
-        "solidVoxels": 1453,
-        "surfaceVoxels": 566,
+        "solidVoxels": 1093,
+        "surfaceVoxels": 470,
         "unitFrac": 1.0,
         "outwardFrac": 1.0,
         "aoMin": 0.2745,
-        "aoMean": 0.9159,
-        "dilatedShellVoxels": 929
+        "aoMean": 0.8644,
+        "dilatedShellVoxels": 905
       }
     },
     "legR": {

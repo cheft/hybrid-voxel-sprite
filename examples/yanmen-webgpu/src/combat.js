@@ -7,67 +7,81 @@ function ease(t, a, b) {
   const u = sat((t - a) / (b - a));
   return u * u * (3 - 2 * u);
 }
+export const LOOP = 18,
+  CLASH = 8.15;
+export const LAUNCH = [1.68, 6.16, 6.99];
+const hits = [3.46, CLASH, 14.04, 14.69, 15.23, 15.51, 16.27];
 export function score(t) {
   const s = (a, b) => ease(t, a, b),
     p = (a, b, c, d) => s(a, b) - s(c, d);
-  const qhit = p(3.36, 3.54, 3.7, 4.25) + p(6.51, 6.66, 6.82, 7.22);
-  const mhit = p(5.66, 5.8, 5.94, 6.32) + p(9.52, 9.75, 10.04, 10.68);
-  const close = p(4.26, 5.04, 7.48, 8.45),
-    leap = p(8.46, 8.94, 9.06, 9.81);
+  const close = p(13.26, 14.04, 16.48, 17.45);
+  const absorb = p(3.34, 4.16, 5.48, 5.96);
+  const recoil = p(CLASH, 8.51, 8.81, 9.89);
+  const advance = p(13.25, 13.56, 13.83, 14.12) + p(16.5, 16.86, 17.03, 17.44);
+  const qhit = p(15.51, 15.66, 15.82, 16.22);
+  const mhit = p(14.66, 14.8, 14.94, 15.32);
   const q = {
-    x: -68 + 41 * close + 15 * leap - 13 * qhit + 7 * p(5.39, 5.7, 5.91, 6.26),
-    air: leap * 22,
-    strike:
-      p(0.75, 1.09, 2.43, 2.96) +
-      p(4.8, 5.06, 5.12, 5.33) +
-      p(5.49, 5.71, 5.82, 6.24) +
-      p(7.02, 7.3, 7.36, 7.66) +
-      p(8.94, 9.18, 9.75, 10.36),
+    x:
+      -84 +
+      57 * close -
+      14 * recoil -
+      12 * qhit +
+      7 * p(14.39, 14.7, 14.91, 15.26),
+    air: 13 * p(6.71, 7.12, 7.24, 7.92),
+    advance,
+    recoil,
+    absorb: 0,
+    lift: p(0.12, 0.59, 0.62, 1.19) + p(5.84, 6.12, 6.14, 6.59),
     curl:
-      p(0.06, 0.61, 0.77, 1.08) +
-      p(5.18, 5.39, 5.47, 5.7) +
-      p(8.23, 8.75, 8.94, 9.18),
-    guard: p(2.82, 3.31, 3.56, 4.1) + p(6, 6.23, 6.3, 6.61),
-    hurt: qhit,
-    advance: p(4.25, 4.56, 4.83, 5.12) + p(7.5, 7.86, 8.03, 8.44),
+      p(0.38, 1.22, 1.44, 1.72) +
+      p(5.97, 6.61, 6.74, 7.03) +
+      p(14.18, 14.39, 14.47, 14.7),
+    strike:
+      p(1.43, 1.71, 2.23, 3.33) +
+      p(6.73, 7.02, 7.99, 8.4) +
+      p(13.8, 14.06, 14.12, 14.33) +
+      p(14.49, 14.71, 14.82, 15.24) +
+      p(16.02, 16.3, 16.36, 16.66),
+    guard: 0.6 * p(3.17, 3.89, 5.32, 5.95) + p(15, 15.23, 15.3, 15.61),
+    hurt: qhit + 0.54 * recoil,
   };
   const m = {
-    x: 68 - 40 * close + 14 * mhit - 8 * p(6.21, 6.49, 6.8, 7.12),
-    air: 16 * p(7.53, 7.93, 8, 8.43),
+    x:
+      84 -
+      56 * close +
+      7 * p(3.39, 3.96, 5.82, 6.21) +
+      15 * recoil +
+      14 * mhit -
+      8 * p(15.21, 15.49, 15.8, 16.12),
+    air: 16 * p(16.53, 16.93, 17, 17.43),
+    advance,
+    recoil,
+    absorb,
+    lift: p(2.24, 2.62, 2.66, 3.14) + 0.48 * p(5.27, 5.63, 5.71, 6.12),
+    curl: p(5.39, 5.81, 5.91, 6.2) + p(14.79, 15.05, 15.11, 15.24),
     strike:
-      0.35 * p(1.18, 1.6, 2.38, 2.7) +
-      p(2.68, 2.97, 3.36, 3.9) +
-      p(5.99, 6.27, 6.36, 6.52) +
-      p(6.36, 6.55, 6.69, 7.16) +
-      0.5 * p(7.04, 7.28, 7.36, 7.5),
-    curl:
-      p(2.24, 2.62, 2.67, 2.95) +
-      p(5.79, 6.05, 6.11, 6.24) +
-      0.52 * p(8.28, 8.86, 9.11, 9.43),
-    guard:
-      p(0.74, 1.14, 2.34, 2.61) +
-      p(4.7, 5.03, 5.64, 5.82) +
-      p(8.92, 9.36, 9.53, 9.81),
-    hurt: mhit,
-    advance: q.advance,
+      0.35 * p(2.76, 3.18, 3.34, 3.76) +
+      p(5.9, 6.19, 7.36, 8.38) +
+      p(14.99, 15.27, 15.36, 15.52) +
+      p(15.36, 15.55, 15.69, 16.16) +
+      0.5 * p(16.04, 16.28, 16.36, 16.5),
+    guard: p(2.25, 3.04, 3.32, 3.85) + p(13.7, 14.03, 14.64, 14.82),
+    hurt: mhit + 0.51 * recoil + 0.3 * p(3.42, 3.68, 3.81, 4.21),
   };
-  const hits = [2.31, 3.42, 5.04, 5.69, 6.23, 6.51, 7.27, 9.58];
-  const impact = hits.reduce(
-    (x, v) => x + p(v, v + 0.04, v + 0.05, v + 0.32),
-    0,
-  );
   return {
     q,
     m,
     close,
-    impact,
     hits,
-    dragon: p(0.74, 1.18, 2.52, 2.84) + p(8.94, 9.14, 9.63, 9.9),
-    fly: s(0.94, 1.99) - s(2.38, 2.84) + s(9, 9.59) - s(9.72, 10.05),
-    ring: p(0.78, 1.6, 2.78, 3.64) + p(8.98, 9.45, 9.62, 10),
-    ret: p(2.4, 2.83, 3.44, 3.65),
-    rt: s(2.74, 3.45),
-    charge: p(0.05, 0.55, 2.36, 2.8) + p(8.16, 8.91, 9.6, 10.1),
+    impact: hits.reduce(
+      (v, h) =>
+        v + p(h, h + 0.04, h + 0.07, h + 0.33) * (h === 3.46 ? 0.32 : 1),
+      0,
+    ),
+    charge: p(0.29, 1.33, 1.76, 2.24) + p(5.93, 6.68, 7.06, 7.49),
+    ring: p(2.47, 3.21, 3.49, 4.27),
+    core: p(3.51, 4.21, 5.91, 6.22),
+    panorama: p(7.72, 9.06, 11.95, 13.31),
   };
 }
 function dragonHead() {
@@ -200,7 +214,16 @@ const gold = 0xffa408,
   sun = 0xffea50,
   ice = 0x31ecff,
   mint = 0xb4ffff;
-export function effects(scene) {
+export function effects(scene, fighters) {
+  // Capture the extended palm at each release, even when playback seeks or skips frames.
+  const releases = LAUNCH.map((time, i) => {
+    const index = i === 1 ? 1 : 0,
+      side = 1 - 2 * index;
+    const pose = score(time);
+    return fighters[index]
+      .pose(time, index ? pose.m : pose.q)[1]
+      .add(V(2 * side, -1, 2));
+  });
   const head = dragonHead(),
     fx = cubes(5100, true),
     shine = cubes(5000, true, {
@@ -211,7 +234,9 @@ export function effects(scene) {
     });
   const add = shine.put,
     put = fx.put;
-  scene.add(head, fx, shine);
+  const mirror = dragonHead();
+  const swarm = Array.from({ length: 18 }, () => head.clone());
+  scene.add(head, mirror, ...swarm, fx, shine);
   shine.renderOrder = 2;
   const glow = (color, ground = false, normal = false) =>
     halo(scene, color, 1, ground, normal);
@@ -222,7 +247,8 @@ export function effects(scene) {
   ]);
   const pool = [glow(0xff6d04, true), glow(0x04afe6, true)],
     palm = [glow(0xff8200), glow(0x0099ff)];
-  const dragon = glow(0xff7600),
+  const floorFlash = glow(0xff8a26, true),
+    dragon = glow(0xff7600),
     aura = glow(0x00acff),
     blast = glow(0xffcf5e),
     rebound = glow(0x05caff),
@@ -255,23 +281,12 @@ export function effects(scene) {
     dust = Array.from({ length: 200 }, () => [rng(), rng(), rng(), rng()]);
   return (t, state, hands, actors) => {
     fx.count = shine.count = 0;
-    const {
-      q,
-      m,
-      fly,
-      ring,
-      ret,
-      rt,
-      impact,
-      charge,
-      dragon: D,
-      close,
-    } = state;
+    const { q, m, ring, core, impact, charge } = state;
     for (let i = 0; i < 2; i++) {
       const a = i ? m : q,
         s = i ? -1 : 1,
-        k = i ? ring : charge,
-        p = hands[i][0];
+        k = i ? ring + core * 0.68 : charge,
+        p = hands[i][1];
       spot(shadow[i][0], a.x - s * 6, -9, 0.15, 82, 56, 0.94 - a.air * 0.024);
       for (const [n, b] of ["shoeL", "shoeR"].entries()) {
         const shoe = actors[i].parts[b].position;
@@ -312,7 +327,7 @@ export function effects(scene) {
           let u = j / 75,
             b = t * 8 + u * 8,
             r = (1 - u) * 8 + 2;
-          const v = hands[i][1].clone().lerp(p, u);
+          const v = hands[i][0].clone().lerp(p, u);
           v.x += s * 4;
           add(
             v.x + r * sin(b) * 0.6,
@@ -325,65 +340,179 @@ export function effects(scene) {
           );
         }
     }
-    const origin = hands[0][0],
-      x = origin.x + fly * (t > 8 ? 80 : 39),
-      z = origin.z + (t > 8 ? -9 : 7) * fly + 2 * sin(t * 5);
-    head.visible = D > 0.01;
-    spot(dragon, x, -11, z, 49, 47, 0.28 * D);
-    spot(tail, origin.x + 6, -8, origin.z + 9, 53, 44, 0.48 * D);
-    if (head.visible) {
-      head.position.set(x, -3, z);
-      head.rotation.y = -0.085 + 0.09 * sin(t * 6);
-      head.scale.setScalar(D * 1.02);
-      for (let i = 0; i < 96; i++) {
-        const u = i / 96,
-          b = u * 8 - t * 4;
-        const xx = x - 3 - u * (x - origin.x + 9),
-          zz = z + (origin.z - z) * u + sin(u * 8) * 10 * D + 3 * sin(b) * u;
-        const y = -2 + sin(u * tau) * 5,
-          R = (1 - u * 0.88) * (5 + 0.36 * sin(i)) * D;
-        if (i % 2 === 0) put(xx, y, zz, R * 0.82, R * 1.75, R * 1.7, gold);
-        for (let j = 0; j < 10; j++) {
-          let th = (j * tau) / 10 + i * 0.12 + t * 4;
-          put(
-            xx,
-            y + R * cos(th),
-            zz + R * sin(th),
-            R * 0.52 + 0.3,
-            R * 0.59,
-            R * 0.59,
-            [sun, 0xff7a00, 0xffb700, 0xfffd91, 0xffbe00][j % 5],
-          );
-        }
-        if (i % 4 === 0)
-          put(xx - 1, y, zz + R, R * 0.5, R * 0.34, R * 1.3, sun, 0, 0, -0.6);
+    const belly = V(m.x, 0, m.air)
+      .add(actors[1].parts.body.position)
+      .add(V(0, -9, 8).applyQuaternion(actors[1].parts.body.quaternion));
+    const drawIn = ease(t, 3.39, 4.23);
+    const cx = m.x - 38 + (belly.x - (m.x - 38)) * drawIn,
+      cz = 40 + (belly.z - 40) * drawIn;
+    const center = V(0, -3, 44);
+    const end = V(38, -3, 40);
+    const bellyFx = belly.clone().add(V(-1, -5, 0));
+
+    const live = t < 4.65 ? 0 : 2;
+    // The path is sampled at progressively earlier times down the spine. A
+    // departing tail is no longer tied to the palm after its launch interval.
+    function trajectory(which, time) {
+      const u = sat(
+        (time - LAUNCH[which]) / ((which === 0 ? 3.43 : CLASH) - LAUNCH[which]),
+      );
+      const dir = which === 1 ? -1 : 1;
+      const start = releases[which].clone();
+      if (which === 0 && time > 3.43) {
+        const v = ease(time, 3.43, 4.25);
+        return end
+          .clone()
+          .lerp(bellyFx, v)
+          .add(V(0, -7 * sin(v * PI), -5 * sin(v * PI)));
       }
-      for (let j = 0; j < 7; j++)
-        for (let i = 0; i < 57; i++) {
-          const u = i / 57,
-            th = t * 3 + j * 2.4 + u * 6;
-          const R = sin(u * PI) * (9 + j * 1.06) * D;
-          add(
-            x - 5 - u * (x - origin.x - 5),
-            R * cos(th),
-            z + (origin.z - z) * u + R * sin(th),
-            1.2,
-            0.55,
-            0.4,
-            j % 3 ? gold : sun,
-            0,
-            0,
-            0.5 * cos(th),
+      const target = which === 0 ? end : center.clone().add(V(-dir * 13, 0, 0));
+      const pos = start.lerp(target, which === 1 ? u * u * 0.58 + u * 0.42 : u);
+      pos.z += sin(u * PI) * (which === 1 ? 16 : which === 0 ? 11 : 3);
+      pos.y += sin(u * PI) * (which === 1 ? 6 : -4);
+      return pos;
+    }
+    function flight(which, model, light) {
+      const dir = which === 1 ? -1 : 1,
+        dt = t - LAUNCH[which],
+        absorbed = which === 0;
+      const size =
+        ease(dt, 0, 0.25) *
+        (1 - (absorbed ? ease(t, 3.39, 4.25) : ease(t, CLASH, CLASH + 0.15)));
+      model.visible = light.visible = size > 0.005;
+      if (!model.visible) return;
+      const pos = trajectory(which, t);
+      model.position.copy(pos);
+      model.rotation.set(
+        0,
+        0.09 * sin(t * 6) + 0.32 * (absorbed ? drawIn : 0),
+        dir < 0 ? PI : 0,
+        "ZYX",
+      );
+      model.scale.setScalar(size);
+      spot(light, pos.x, pos.y - 9, pos.z, 55, 56, 0.33 * size);
+      const path = [];
+      const delay = absorbed
+        ? 0.84 * (1 - 0.98 * drawIn)
+        : which === 1
+          ? 1.01
+          : 0.69;
+      for (let j = 0; j <= 68; j++) {
+        const u = j / 68,
+          lag = delay * u;
+        const pull = absorbed ? ease(t - lag, 3.42, 4.25) : 0;
+        const r =
+          (1 - u * 0.88) *
+          4.4 *
+          ease(dt - lag, 0, 0.24) *
+          (1 - pull) *
+          (1 - ease(t, CLASH, CLASH + 0.38));
+        if (r < 0.05) break;
+        const p = trajectory(which, t - lag),
+          a = u * 9.7 - t * 6;
+        p.z += sin(a) * sin(PI * u) * 9 * (1 - pull);
+        p.y += cos(a) * sin(PI * u) * 6;
+        p.x -= dir * 4 * (1 - pull);
+        path.push(p);
+        if (j > 0) line(path[j - 1], p, r * 1.63, 0xff9c05, fx);
+        for (let k = 0; k < 8; k++) {
+          const th = (k * tau) / 8 + u * 8 + t * 2;
+          const c = [sun, 0xffb900, 0xfff7a4, 0xff8705][k % 4];
+          put(
+            p.x,
+            p.y + r * cos(th),
+            p.z + r * sin(th),
+            max(0.65, r * 0.51),
+            r * 0.7,
+            r * 0.7,
+            c,
           );
         }
+        if (j % 3 === 0)
+          put(
+            p.x - dir * r * 0.32,
+            p.y,
+            p.z + r * 1.24,
+            r * 0.62,
+            r * 0.47,
+            r * 1.14,
+            sun,
+            0,
+            0,
+            -dir * 0.65,
+          );
+        for (let k = 0; k < 4; k++) {
+          const phase = u * 8 - k * 1.57 + t * 4;
+          add(
+            p.x,
+            p.y + cos(phase) * r * 1.84,
+            p.z + sin(phase) * r * 1.8,
+            2.4,
+            0.56,
+            0.53,
+            which === 1 && k % 2 ? ice : gold,
+          );
+        }
+      }
+      // Drifting scales leave a narrow luminous wake behind the head.
+      for (const [u, a, b, c] of dust) {
+        const f = (u + dt * 0.92) % 1,
+          idx = Math.floor(f * path.length);
+        const p = path[idx];
+        if (!p) continue;
+        const d = (5 + b * 10) * size;
+        add(
+          p.x,
+          p.y + d * cos(a * tau),
+          p.z + d * sin(a * tau),
+          (1 + c * 4) * size,
+          0.47,
+          0.42,
+          which === 1 && b > 0.72 ? ice : sun,
+        );
+      }
     }
-    // Seven moving stars on a pitched celestial disc. The reflected core travels back along a second arc.
-    const cx = m.x - 37 + 11 * m.curl,
-      cz = 40 + 3 * m.curl;
+    flight(live, head, dragon);
+    flight(1, mirror, rebound);
+    const energy = core * (0.89 + 0.11 * cos(t * 12));
+    const turn = ease(t, 5.77, 6.19);
+    const focus = bellyFx
+      .clone()
+      .lerp(hands[1][1].clone().add(V(-1, -7, 1)), turn);
+    spot(tail, focus.x, focus.y - 4, focus.z, 43, 43, 0.88 * energy);
+    if (core > 0.01) {
+      const radius = core * (6 + 2 * sin(t * 11));
+      for (let k = 0; k < 3; k++) {
+        for (let j = 0; j < 70; j++) {
+          const u = j / 70,
+            theta = t * 6.3 + (k * tau) / 3 + u * 5.9;
+          const d = radius * (0.25 + u);
+          const v = focus
+            .clone()
+            .add(V(d * cos(theta), -2 * sin(theta * 2), d * sin(theta)));
+          const width = core * (1.25 - u * 0.74);
+          put(v.x, v.y, v.z, width, width, width, k === 1 ? ice : sun);
+        }
+      }
+      add(
+        focus.x,
+        focus.y - 2,
+        focus.z,
+        4 * energy,
+        3 * energy,
+        4 * energy,
+        0xfff9e5,
+      );
+    }
+    // The star disc travels down to the abdomen and contracts with the incoming dragon.
     spot(aura, cx, -12, cz, 58, 77, ring * 0.68);
     if (ring > 0.01) {
       const at = (r, a) =>
-        V(cx + r * 0.69 * cos(a), -2 + r * 0.72 * cos(a), cz + r * sin(a));
+        V(
+          cx + r * 0.69 * cos(a),
+          -2 - 12 * drawIn + r * 0.72 * cos(a),
+          cz + r * sin(a),
+        );
       for (let j = 0; j < 5; j++) {
         const R = [26, 24.8, 20, 14, 9][j] * ring;
         for (let i = 0; i < 144; i++) {
@@ -422,7 +551,7 @@ export function effects(scene) {
             r = (4 + u * 27) * ring;
           const p = at(r, th);
           add(
-            p.x + u * 7,
+            p.x + u * 7 * ring,
             p.y,
             p.z,
             1.15,
@@ -432,59 +561,137 @@ export function effects(scene) {
           );
         }
     }
-    const rx = cx + (q.x + 21 - cx) * rt,
-      rz = 40 - 9 * sin(PI * rt);
-    spot(rebound, rx, -13, rz, 59, 51, 0.94 * ret);
-    if (ret > 0.01)
-      for (let j = 0; j < 8; j++)
-        for (let i = 0; i < 65; i++) {
-          let u = i / 65,
-            b = t * 7 + (j * tau) / 8 + u * 5,
-            r = sin(u * 3.5) * 10 * ret;
-          add(
-            rx + u * 33,
-            r * cos(b),
-            rz + r * sin(b),
-            2.1,
-            1.1,
-            1.1,
-            j % 3 ? ice : sun,
+    const age = t - CLASH;
+    const burst = ease(age, -0.02, 0.08) * (1 - ease(age, 0.09, 0.81));
+    const melee = t > 13 && t < 17;
+    const px = melee ? (t < 15 ? m.x - 12 : t < 16 ? q.x + 12 : 0) : 0;
+    spot(
+      blast,
+      px,
+      -17,
+      melee ? 39 : 44,
+      melee ? 80 : 168,
+      melee ? 76 : 145,
+      melee ? impact : burst * 1.55,
+    );
+    spot(floorFlash, 0, 0, 0.2, 228, 180, burst * 0.95);
+    if (age >= 0 && age < 1.33) {
+      // The hot centre breaks into amber, white and blue fragments.
+      for (const [a, b, c, d] of dust) {
+        const theta = tau * a;
+        const r = (1 - Math.exp(-age * 4)) * (20 + 57 * b);
+        const scale = (1.4 + 3.6 * d) * pow(1 - age / 1.33, 2);
+        const z = 44 + r * sin(theta) + age * (18 - 17 * age);
+        if (z > 1)
+          put(
+            r * cos(theta),
+            r * (c - 0.5),
+            z,
+            scale,
+            scale,
+            scale * (1 + d),
+            d > 0.86 ? ice : c > 0.5 ? 0xff8015 : sun,
+            theta,
+            age * 5,
+            theta * 2,
           );
-        }
-    const px =
-      t < 3
-        ? cx - 13
-        : t < 4
-          ? rx
-          : t > 8
-            ? m.x - 22
-            : t < 6
-              ? m.x - 12
-              : t < 7
-                ? q.x + 12
-                : 0;
-    spot(blast, px, -16, 39, 87, 85, impact * 1.12);
-    for (const [a, b, c, d] of dust) {
-      const u = (b + t * 1.43) % 1,
-        angle = tau * a,
-        burst = impact > 0.03;
-      const side = a > 0.5;
-      const amp = burst ? impact : side ? ring : charge;
-      const r = (burst ? 38 : 21) * u,
-        ox = burst ? px : side ? cx : x - 15;
-      if (amp > 0.05)
+      }
+      const shock = 1 - pow(1 - age / 1.33, 3);
+      for (let i = 0; i < 312; i++) {
+        const a = (tau * i) / 312,
+          R = shock * 147,
+          w = 1.9 * (1 - age / 1.33);
         add(
-          ox + cos(angle) * r * (burst ? 1.4 : 1),
-          d * 22 - 14,
-          (burst ? 39 : side ? cz : z) + sin(angle) * r * (burst ? 1 : 1.5),
-          (0.6 + c * c * (burst ? 14 : 4)) * amp,
-          0.55,
-          0.63,
-          burst ? sun : side ? ice : gold,
-          0,
-          0,
-          -angle,
+          R * cos(a),
+          R * sin(a),
+          1 + 3 * sin(i * 5) * w,
+          (tau * R) / 300,
+          0.62,
+          w,
+          i % 4 ? sun : ice,
+          a + PI / 2,
         );
+        add(
+          0.68 * R * cos(a),
+          -6,
+          44 + 0.68 * R * sin(a),
+          w,
+          1,
+          w,
+          i % 2 ? gold : mint,
+        );
+      }
+    }
+    if ((age >= 0 && age < 2.3) || (melee && impact > 0.03))
+      for (const [a, b, c, d] of dust) {
+        const theta = tau * a,
+          life = melee ? impact : sat(1 - age / (0.48 + 1.78 * d));
+        if (life < 0.02) continue;
+        const r = melee
+          ? 38 * b
+          : (1 + age * (93 + 94 * b)) * Math.sqrt(1 - c * c);
+        const x = px + r * cos(theta),
+          z = (melee ? 39 : 44) + r * sin(theta) - (melee ? 0 : age * age * 30);
+        if (z < 0.3) continue;
+        add(
+          x,
+          (d - 0.5) * (melee ? 18 : r * 0.7),
+          z,
+          (3 + 14 * c) * life,
+          1.3 * life,
+          1.23 * life,
+          b > 0.69 ? mint : sun,
+          0,
+          0,
+          -theta,
+        );
+      }
+    // Eighteen smaller dragons erupt, then bank through three separate orbits.
+    for (let i = 0; i < swarm.length; i++) {
+      const f = swarm[i],
+        elapsed = age - 0.08 - i * 0.022;
+      const size =
+        (0.34 + 0.059 * (i % 3)) *
+        ease(elapsed, 0, 0.58) *
+        (1 - ease(age, 3.65 + i * 0.037, 4.34 + i * 0.037));
+      f.visible = size > 0.01;
+      if (!f.visible) continue;
+      const lane = i % 3,
+        turn = lane === 1 ? -1 : 1;
+      function orbit(v) {
+        const a =
+          (tau * Math.floor(i / 3)) / 6 +
+          lane * 0.94 +
+          turn * v * (1.27 + 0.17 * lane);
+        const reach = 1 - pow(1 - sat(v / 1.43), 3);
+        const radius = 104 + lane * 28;
+        return V(
+          radius * cos(a) * reach,
+          (48 * sin(a) - 6) * reach,
+          44 +
+            (43 + lane * 14 + 10 * sin(a * 2 + lane)) * reach +
+            6 * sin(5 * v + i) * reach,
+        );
+      }
+      const pos = orbit(elapsed),
+        d = orbit(elapsed + 0.03)
+          .sub(pos)
+          .normalize();
+      f.position.copy(pos);
+      f.scale.setScalar(size);
+      f.rotation.set(0, -Math.asin(d.z), Math.atan2(d.y, d.x), "ZYX");
+      let prev = pos;
+      for (let j = 1; j <= 28; j++) {
+        const u = j / 28,
+          lag = u * 0.26;
+        if (lag >= elapsed) break;
+        const v = orbit(elapsed - lag),
+          w = size * (1 - u * 0.82);
+        v.z += 4.8 * sin(9 * u - t * 9 + i) * sin(u * PI);
+        line(prev, v, w * 7.8, j % 3 ? gold : sun, fx);
+        add(v.x, v.y, v.z + w * 3, 1.7, 0.98, 0.92, i % 4 ? sun : ice);
+        prev = v;
+      }
     }
     fx.upload();
     shine.upload();

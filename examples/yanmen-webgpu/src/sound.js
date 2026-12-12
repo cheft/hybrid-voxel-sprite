@@ -57,20 +57,31 @@ export function sound() {
     tick(a, b, hits) {
       if (!on) return;
       const crossed = (x) => (a > b ? x > a || x <= b : x > a && x <= b);
+      if (crossed(8.15)) {
+        play(126, 26, 0.85, 2);
+        play(1730, 67, 0.83, 2.4, true);
+        play(82, 28, 0.47, 2, false, 0.23);
+      }
       for (const t of hits)
         if (crossed(t)) {
           play(172, 37, 0.8, 0.68);
           play(2800, 120, 0.53, 0.75, true);
           play(87, 37, 0.48, 0.94, false, 0.075);
         }
-      for (const t of [0.32, 0.9, 2.77, 4.36, 5.42, 6.02, 7.02, 7.64, 8.85])
+      for (const t of [
+        0.32, 1.36, 2.6, 3.48, 5.61, 6.74, 8.46, 13.36, 14.42, 15.02, 16.02,
+        16.64,
+      ])
         if (crossed(t)) play(340, 2400, 0.36, 1.07, true);
-      for (const t of [1.07, 9.03])
+      for (const t of [1.68, 6.16, 6.99])
         if (crossed(t)) {
           play(241, 48, 0.4, 1.55);
           play(700, 82, 0.75, 2.1, true);
         }
-      for (const t of [1.53, 2.1, 2.55, 3.01, 9.21, 10.34, 10.85, 11.37])
+      for (const t of [
+        2.74, 3.34, 3.93, 4.48, 4.92, 5.36, 5.7, 8.56, 8.79, 9.24, 9.93, 10.43,
+        11.09, 12.23,
+      ])
         if (crossed(t)) chime([294, 330, 392, 440, 523][Math.floor(t * 3) % 5]);
     },
   };

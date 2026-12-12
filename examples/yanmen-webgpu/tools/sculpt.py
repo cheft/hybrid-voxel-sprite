@@ -47,9 +47,9 @@ for q in [True,False]:
     pant,pale=('c4c2ae','f2e8ce') if q else ('182039','344365')
     red,gold,ivory='b32a21','f1b44b','fff1cc'
     # Crossed lapels, cloud embroidery, wrapped sash and jade buckle.
-    for z in range(-6,21):
-        w=7 if z<7 else 8 if z<13 else 9 if z<18 else 7
-        d=5 if z<4 else 6
+    for z in range(-8,21):
+        w=9+(-z)//3 if z<0 else 7 if z<7 else 8 if z<13 else 9 if z<18 else 7
+        d=7+(-z)//4 if z<0 else 6
         layer(z,w,d,mid if q else dark)
         for i in range(-w,w+1):
             y=-d+max(0,abs(i)-w+2)
@@ -59,12 +59,16 @@ for q in [True,False]:
             if abs(abs(i+.2)*1.3-(z-10))<2:col=trim
             if abs(i*1.3-(z-10))<1.2:col=dark
             if not q and (z-abs(i))%6==0 and abs(i)>=4:col=gold
-            if z<=-5:col=trim
+            if z<0:
+                col=mid if abs(i)%5 in [0,1] else light
+                if abs(i)==-z//2+2:col=dark
+                if z==-7:col=trim
+                if z==-8:col=lining
             voxel(i,y,z,col)
     for z in range(0,5):
-        layer(z,8,6,(dark if q else red) if z in (1,2,3) else trim)
-    box(-2,-7,1,2,-6,3,gold)
-    box(-1,-8,1,1,-7,3,'416968')
+        layer(z,9,7,(dark if q else red) if z in (1,2,3) else trim)
+    box(-2,-8,1,2,-7,3,gold)
+    box(-1,-9,1,1,-8,3,'416968')
     for i in [-1,1]:
         for z in range(5,21):
             x=round(i*(3+z*.25))
@@ -143,7 +147,7 @@ for q in [True,False]:
     emit('mantle',(0,5,18),'body')
     for side,a in [('L',1),('R',-1)]:
         for i in range(15):
-            layer(-i,5 if i<11 else 4,5 if i<10 else 4,pale if i<10 else pant)
+            layer(-i,3 if i<5 else 5 if i<11 else 4,3 if i<5 else 5 if i<10 else 4,pale if i<10 else pant)
         emit('thigh'+side,(4*a,0,-1),'body')
         for i in range(14):
             layer(-i,4 if i<8 else 3,4 if i<7 else 3,

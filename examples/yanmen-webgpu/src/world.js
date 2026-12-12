@@ -247,7 +247,7 @@ export function world(scene) {
   // Paving, alternating seams, chipped edges and the polished brass inset.
   box(0, -80, -3.5, 660, 445, 6, 0x291928);
   for (let j = -17; j < 8; j++)
-    for (let i = -8; i < 9; i++) {
+    for (let i = -13; i < 14; i++) {
       const x = i * 26 + (j % 2) * 13,
         y = j * 16;
       const col = vec
@@ -296,7 +296,7 @@ export function world(scene) {
   const stone = 0x6b4850,
     cap = 0xd49369;
   for (let a of [-1, 1]) {
-    for (let j = 0; j < 8; j++) {
+    for (let j = 0; j < 13; j++) {
       const x = a * (34 + j * 21);
       box(x, 89, 6, 5.5, 6, 13, stone);
       box(x, 89, 12, 7, 7, 2, cap);
@@ -305,8 +305,8 @@ export function world(scene) {
       box(x + 10 * a, 89, 2, 19, 5, 3, stone);
       box(x + 10 * a, 89, 8.5, 19, 4, 0.7, cap);
     }
-    for (let i = 0; i < 650; i++) {
-      const x = a * (20 + r() * 176),
+    for (let i = 0; i < 990; i++) {
+      const x = a * (20 + r() * 285),
         y = 72 + r() * 30,
         h = 1 + r() * 7 + abs(x) * 0.03;
       box(
@@ -409,6 +409,14 @@ export function world(scene) {
   maple(165, 62, 1.2, -1);
   maple(-102, 111, 0.57, 1);
   maple(120, 119, 0.51, -1);
+  // Reveal another layer of trees and mountain temples in the pullback.
+  for (const side of [-1, 1]) {
+    maple(248 * side, 72, 1.05, -side);
+    pagoda(249 * side, 181, 14, 1.24, 4);
+    box(249 * side, 181, -2, 52, 50, 35, 0x443040);
+    for (let i = 0; i < 46; i++)
+      pine(side * (186 + i * 3), 153 + 10 * r(), -8, 25 + 30 * r(), 0x45263a);
+  }
   // Foreground maple boughs frame the terrace when the camera pulls out.
   for (const side of [-1, 1])
     for (let i = 0; i < 130; i++) {
@@ -446,14 +454,22 @@ export function world(scene) {
   ]);
   const birds = cubes(120, true);
   scene.add(birds);
-  return (t) => {
+  // Lower the backdrop exposure after the flash, leaving the emissive flock bright.
+  const dusk = new T.Color().setRGB(0.37, 0.42, 0.61);
+  const white = new T.Color(0xffffff);
+  return (t, panorama = 0) => {
+    const fade = panorama * panorama;
+    air.material.color.copy(white).lerp(dusk, fade);
+    land.material.color.copy(white).lerp(dusk, fade * 0.67);
+    scene.backgroundIntensity = 1 - 0.63 * fade;
+    sun.material.opacity = 0.8 - 0.58 * fade;
     leaves.count = birds.count = 0;
     for (const [x, y, z, phase, s, c] of falling) {
       const a = phase + (t * tau) / 3;
       leaves.put(
-        ((x + (t * 370) / 12) % 370) - 185,
+        ((x + (t * 370) / 18) % 370) - 185,
         y + 6 * sin(a),
-        ((z + 120 - t * 10) % 120) + 2 + 1.3 * sin(a),
+        ((z + 120 - (t * 120) / 18) % 120) + 2 + 1.3 * sin(a),
         s * 1.9,
         s,
         0.4,
@@ -464,14 +480,14 @@ export function world(scene) {
       );
     }
     for (let i = 0; i < 8; i++) {
-      const x = 56 + sin(i * 23) * 41 + sin((t * tau) / 12) * 21,
+      const x = 56 + sin(i * 23) * 41 + sin((t * tau) / 18) * 21,
         z = 39 + cos(i * 3.7) * 11 + sin((t * tau) / 3 + i) * 3;
       for (const l of [-1, 1])
         for (let j = 0; j < 5; j++)
           birds.put(
             x + l * j * 1.25,
             640,
-            z + sin(j * 0.6) * 3 + j * sin(5.236 * t + i) * 0.64,
+            z + sin(j * 0.6) * 3 + j * sin(((tau * 15) / 18) * t + i) * 0.64,
             1.7,
             2,
             1.55 - j * 0.16,

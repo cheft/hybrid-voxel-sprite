@@ -106,6 +106,7 @@ const { pathToFileURL } = require("node:url");
           const ray = new T.Ray(ro, rd),
             hit = ray.intersectBox(box, V());
           if (!hit) continue;
+          const { hem } = ob.userData.svox;
           const occ = (x, y, z) =>
             raw[((z * sy + y) * sx + x) * 4 + 3] ? 1 : 0;
           for (let t = 0.002; t < 90; t += 0.08) {
@@ -113,6 +114,16 @@ const { pathToFileURL } = require("node:url");
               y = hit.y + rd.y * t,
               z = hit.z + rd.z * t;
             if (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) break;
+            // Match the renderer's moving hem plane in part-local coordinates.
+            if (
+              hem &&
+              hem.x * (x - pivot[0]) +
+                hem.y * (y - pivot[1]) +
+                hem.z * (z - pivot[2]) +
+                hem.w >
+                0
+            )
+              continue;
             let a = 0;
             const X = Math.floor(x - 0.5),
               Y = Math.floor(y - 0.5),
@@ -157,12 +168,12 @@ const { pathToFileURL } = require("node:url");
           return arr;
         });
         let seam;
-        for (let f = 0; f <= 360; f++) {
+        for (let f = 0; f <= 540; f++) {
           const t = f / 30;
           actor.pose(t, score(t)[key]);
           rig.updateMatrixWorld(true);
           if (f === 0) seam = parts.flatMap((p) => p.matrixWorld.toArray());
-          if (f === 360)
+          if (f === 540)
             parts
               .flatMap((p) => p.matrixWorld.toArray())
               .forEach(
@@ -191,7 +202,7 @@ const { pathToFileURL } = require("node:url");
           camera.lookAt(0, 0, 32);
           camera.updateProjectionMatrix();
           camera.updateMatrixWorld();
-          for (const time of [0, 2, 5.7, 9.35])
+          for (const time of [0, 1.28, 1.77, 4.64, 6.19, 7.14, 8.52, 14.7])
             for (let i = 0; i < 12; i++) {
               actor.pose(time, score(time)[key]);
               rig.position.x = 0;
