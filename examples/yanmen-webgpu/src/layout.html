@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雁门秋 · 乔峰对慕容复</title>
+<style>
+/*fonts*/
+*{box-sizing:border-box}
+body{margin:0;background:#1a121d;overflow:hidden;user-select:none;color:#fff1ce;font:16px "Songti SC","SimSun",serif;--u:min(1vw,1.82vh);--gold:#f3cc85}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#hud,.shade{position:fixed;inset:0;pointer-events:none}
+.shade{background:linear-gradient(#100917bb,transparent 21%,transparent 73%,#100918ee),radial-gradient(ellipse at 50% 45%,transparent 44%,#10041344 86%,#1307168c)}
+#hud{opacity:0;transition:opacity .35s}
+.live #hud{opacity:1}
+#wait{position:absolute;top:45%;width:100%;font:clamp(24px,4vw,52px) brush,serif;text-align:center;letter-spacing:.18em}
+#wait small{display:block;margin-top:18px;font:14px serif;color:#dcb681}
+.live #wait{display:none}
+header{position:absolute;top:calc(2.05 * var(--u));left:4%;right:4%;display:grid;grid-template-columns:1fr calc(12 * var(--u)) 1fr;align-items:center}
+.player{position:relative;--accent:#ffab37;--core:#e45719;--full:100%;filter:drop-shadow(1px 2px 3px #190813)}
+.name{font:calc(3.05 * var(--u))/1.1 brush,serif;display:flex;align-items:center;gap:calc(.72 * var(--u));letter-spacing:.05em;margin-bottom:calc(.55 * var(--u));text-shadow:0 1px 3px #260c0a}
+.seal{background:#a42516;color:#ffe3b4;letter-spacing:0;font:calc(1.03 * var(--u))/1.06 brush,serif;padding:.12em .16em;border:1px solid #ffba78;transform:rotate(-5deg);border-radius:.14em;writing-mode:vertical-rl}
+.hp{height:calc(1.06 * var(--u));position:relative;background:#ffdf9f;clip-path:polygon(0 0,100% 0,calc(100% - var(--u)) 100%,0 100%)}
+.hp:before,.hp i{content:"";position:absolute;inset:1px;background:#28141d;clip-path:inherit}
+.hp i{inset:2px}
+.hp b{display:block;width:var(--full);height:100%;background:linear-gradient(#ffe8a5 2%,var(--accent) 23%,var(--core) 98%);box-shadow:inset -2px 0 #fff9ca}
+.qi{height:calc(.29 * var(--u));width:66%;margin-top:calc(.34 * var(--u));background:repeating-linear-gradient(115deg,#ffdc93 0,#ffdc93 18%,transparent 18.3%,transparent 20%);transform:skew(-20deg)}
+.gem{position:absolute;bottom:calc(.41 * var(--u));left:calc(-.55 * var(--u));width:calc(1.53 * var(--u));aspect-ratio:1;transform:rotate(45deg);background:var(--accent);border:1px solid #ffe1a0;box-shadow:inset 0 0 0 calc(.28 * var(--u)) #32151a,0 0 0 2px #240b15}
+#right{--accent:#76fff3;--core:#068eac;transform:scaleX(-1)}
+#right .name{transform:scaleX(-1);flex-direction:row-reverse}
+#right .seal{transform:rotate(4deg)}
+#right .qi{background:repeating-linear-gradient(115deg,#b6faff 0,#b6faff 18%,transparent 18.3%,transparent 20%)}
+#round{display:block;width:100%;filter:drop-shadow(0 3px 5px #1e0717)}
+footer{position:absolute;left:4.3%;right:4.3%;bottom:max(env(safe-area-inset-bottom),calc(2.2 * var(--u)));display:flex;justify-content:space-between;align-items:center}
+button{background:none;padding:0;border:none;color:inherit;display:flex;align-items:center;cursor:pointer;pointer-events:auto;justify-content:center;transition:filter .2s,transform .2s;touch-action:manipulation}
+button:hover,button:focus-visible{filter:brightness(1.34) drop-shadow(0 0 5px #ffca77);outline:none}
+button:active{transform:scale(.94)}
+.skill{gap:calc(.96 * var(--u));font:calc(2.21 * var(--u))/1 brush,serif;letter-spacing:.055em;text-shadow:2px 3px 4px #170710}
+.skill svg{width:calc(5.6 * var(--u));filter:drop-shadow(0 0 9px #ff710687);overflow:visible}
+#stars{flex-direction:row-reverse}
+#stars svg{filter:drop-shadow(0 0 9px #1ba2ff99)}
+kbd{font:600 calc(1.12 * var(--u))/1 Georgia,serif;padding:.29em .36em;border:1px solid #edcf99ba;border-radius:.26em;min-width:1.68em;background:#150c16aa;color:#ffdfa0}
+nav{display:flex;position:absolute;left:50%;transform:translateX(-50%);gap:calc(.58 * var(--u));align-items:center}
+nav button{width:calc(3.38 * var(--u));height:calc(3.38 * var(--u));font:600 calc(1.28 * var(--u)) Georgia,serif;filter:drop-shadow(0 2px 2px #190717)}
+nav svg{width:53%;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#play{border-radius:50%;background:#231217c2;border:1.3px solid #f6d290;color:var(--gold);width:calc(4.15 * var(--u));height:calc(4.15 * var(--u))}
+#play svg{width:44%;fill:currentColor;stroke:none}
+#speed{width:calc(4 * var(--u))}
+.active{color:#fff;filter:drop-shadow(0 0 10px #ffba42)}
+#note{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);background:#201323b3;border:1px solid #ddb37688;border-radius:4px;padding:.4em 1em;font-size:14px;opacity:0;transition:opacity .15s;white-space:nowrap}
+@media(max-aspect-ratio: 6/5){
+ body{--u:1.24vw}header{top:5%}.name{font-size:5vw}.seal{font-size:1.8vw}.hp{height:1.9vw}.gem{bottom:.6vw}.skill{font-size:4vw}.skill svg{width:10vw}nav{bottom:-9vh;gap:3vw}nav button,#speed,#play{width:10vw;height:10vw;font-size:4vw}footer{bottom:14vh}kbd{display:none}#note{bottom:24vh}}
+@media(pointer:coarse){kbd{display:none}}
+</style></head>
+<body>
+<div id="wait">雁门秋<small>正在布景</small></div>
+<div id="hud">
+<div class="shade"></div>
+<header>
+<div class="player" id="left"><div class="name">乔峰<span class="seal">丐帮</span></div><div class="hp"><i><b></b></i></div><div class="qi"></div><div class="gem"></div></div>
+<svg id="round" viewBox="0 0 160 96" fill="none" stroke="#f4d49a">
+ <path d="M3 49H34L80 5L126 49H157M14 55H37L80 91L123 55H146M24 60H38L67 85M136 60H122L93 85"/>
+ <path d="M26 49L80 8L134 49L80 87Z" fill="#291522de" stroke-width="2"/>
+ <path d="M36 49L80 15L124 49L80 80Z" opacity=".6"/>
+ <path fill="#ffdea2" d="M74 9L80 2L86 9L80 15ZM74 86L80 80L86 86L80 93ZM8 49L14 44L20 49L14 54ZM140 49L146 44L152 49L146 54Z"/>
+ <path stroke="#ffebba" stroke-width="5.2" d="M80 49C72 39 69 36 63 36C48 36 48 61 63 61C75 61 85 36 97 36C112 36 112 61 97 61C91 61 88 59 80 49Z"/>
+</svg>
+<div class="player" id="right"><div class="name">慕容复<span class="seal">姑苏</span></div><div class="hp"><i><b></b></i></div><div class="qi"></div><div class="gem"></div></div>
+</header>
+<footer>
+<button class="skill" id="palm" title="施展降龙十八掌 (J)">
+<svg viewBox="0 0 80 80">
+<defs><radialGradient id="fire"><stop stop-color="#a94d0b"/><stop offset="1" stop-color="#280f09"/></radialGradient></defs>
+<circle cx="40" cy="40" r="37" stroke="#ffcf78" fill="url(#fire)" stroke-width="2"/><circle cx="40" cy="40" r="33" stroke="#efa32d" fill="none"/>
+<path fill="#ffe397" d="M61 53Q50 67 35 65L42 61Q24 64 16 47L24 51Q14 41 19 29L22 36L36 24L25 23L39 20L35 11L47 20L58 16L53 24L63 31L59 40L51 36L44 38L55 42L52 47L37 40L39 34Q23 40 36 52L34 48Q44 58 61 53M46 26L51 31L54 28Z" fill-rule="evenodd"/>
+<path d="M55 35Q71 40 57 48L47 49M30 31Q12 36 16 51" fill="none" stroke="#ffc543" stroke-width="2"/>
+</svg>降龙十八掌<kbd>J</kbd></button>
+<nav aria-label="演武控制">
+<button id="restart" aria-label="从头重播" title="从头重播 (R)"><svg viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 .8 7M4 4v6h6"/></svg></button>
+<button id="speed" title="切换速度 (S)" aria-label="切换速度">1×</button>
+<button id="play" aria-label="暂停" title="暂停或继续 (空格)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button>
+<button id="sound" title="音效 (M)" aria-label="开启音效"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 9L22 15M16 15L22 9"/></svg></button>
+<button id="full" aria-label="全屏" title="全屏 (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4H9 M15 4H20V9 M4 15V20H9 M15 20H20V15"/></svg></button>
+</nav>
+<button class="skill" id="stars" title="施展斗转星移 (K)">
+<svg viewBox="0 0 80 80">
+<defs><radialGradient id="sea"><stop stop-color="#096a91"/><stop offset="1" stop-color="#0d162f"/></radialGradient>
+<path id="star" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z" fill="#eeffff"/></defs>
+<circle cx="40" cy="40" r="37" stroke="#fed695" stroke-width="2" fill="url(#sea)"/><circle cx="40" cy="40" r="33" stroke="#50e9ff" fill="none"/>
+<g transform="rotate(-32 40 40)" stroke="#64f5ff" fill="none"><ellipse cx="40" cy="40" rx="31" ry="12" stroke-width="2"/><ellipse cx="40" cy="40" rx="15" ry="28" transform="rotate(-30 40 40)"/></g>
+<path d="M18 36L34 27L42 42L55 52L61 37" fill="none" stroke="#95fbff" stroke-width="1.6"/>
+<use href="#star" x="18" y="36"/><use href="#star" x="34" y="27"/><use href="#star" x="55" y="52"/><use href="#star" x="61" y="37"/><use href="#star" transform="translate(42 42) scale(1.63)"/>
+</svg>斗转星移<kbd>K</kbd></button>
+</footer><div id="note" role="status"></div>
+</div><script>/*bundle*/</script></body></html>

@@ -1,0 +1,61 @@
+{
+  "renders": 192,
+  "cracks": 0,
+  "enclosed": 639,
+  "punched": 12,
+  "detected": 12,
+  "snap": [
+    {
+      "key": "q",
+      "deg": 14,
+      "on": 0,
+      "off": 2250
+    },
+    {
+      "key": "q",
+      "deg": 33,
+      "on": 0,
+      "off": 2207
+    },
+    {
+      "key": "m",
+      "deg": 14,
+      "on": 0,
+      "off": 2100
+    },
+    {
+      "key": "m",
+      "deg": 33,
+      "on": 0,
+      "off": 2439
+    }
+  ],
+  "depth": [
+    {
+      "key": "q",
+      "deg": 14,
+      "reversed": 0,
+      "noZ": 1943
+    },
+    {
+      "key": "q",
+      "deg": 33,
+      "reversed": 0,
+      "noZ": 2028
+    },
+    {
+      "key": "m",
+      "deg": 14,
+      "reversed": 0,
+      "noZ": 1995
+    },
+    {
+      "key": "m",
+      "deg": 33,
+      "reversed": 0,
+      "noZ": 2086
+    }
+  ],
+  "lowest": 0,
+  "seam": 3.3306690738754696e-16
+}

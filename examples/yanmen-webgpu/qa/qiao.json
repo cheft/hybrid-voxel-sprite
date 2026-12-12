@@ -1,0 +1,240 @@
+{
+  "schema": "svox.validate/v1",
+  "bundle": "cache/qiao",
+  "tool": "svox_cli.py 1.0.0",
+  "parts": {
+    "body": {
+      "solidVoxels": 5629,
+      "thinFraction": 0.0057,
+      "normals": {
+        "solidVoxels": 5629,
+        "surfaceVoxels": 1586,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.1216,
+        "aoMean": 0.9087,
+        "dilatedShellVoxels": 2557
+      }
+    },
+    "head": {
+      "solidVoxels": 4060,
+      "thinFraction": 0.0069,
+      "normals": {
+        "solidVoxels": 4060,
+        "surfaceVoxels": 1117,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.1216,
+        "aoMean": 0.966,
+        "dilatedShellVoxels": 2145
+      }
+    },
+    "hair": {
+      "solidVoxels": 1062,
+      "thinFraction": 0.0301,
+      "normals": {
+        "solidVoxels": 1062,
+        "surfaceVoxels": 788,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.1216,
+        "aoMean": 0.9468,
+        "dilatedShellVoxels": 1633
+      }
+    },
+    "mantle": {
+      "solidVoxels": 2247,
+      "thinFraction": 0.0325,
+      "normals": {
+        "solidVoxels": 2247,
+        "surfaceVoxels": 1795,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.1216,
+        "aoMean": 0.8789,
+        "dilatedShellVoxels": 3462
+      }
+    },
+    "thighL": {
+      "solidVoxels": 1453,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 1453,
+        "surfaceVoxels": 566,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2745,
+        "aoMean": 0.9159,
+        "dilatedShellVoxels": 929
+      }
+    },
+    "legL": {
+      "solidVoxels": 756,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 756,
+        "surfaceVoxels": 350,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2745,
+        "aoMean": 0.9276,
+        "dilatedShellVoxels": 689
+      }
+    },
+    "shoeL": {
+      "solidVoxels": 418,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 418,
+        "surfaceVoxels": 249,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2745,
+        "aoMean": 0.7701,
+        "dilatedShellVoxels": 470
+      }
+    },
+    "armL": {
+      "solidVoxels": 1624,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 1624,
+        "surfaceVoxels": 618,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2745,
+        "aoMean": 0.8753,
+        "dilatedShellVoxels": 1021
+      }
+    },
+    "sleeveL": {
+      "solidVoxels": 1627,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 1627,
+        "surfaceVoxels": 650,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2471,
+        "aoMean": 0.8869,
+        "dilatedShellVoxels": 1069
+      }
+    },
+    "handL": {
+      "solidVoxels": 133,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 133,
+        "surfaceVoxels": 106,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2863,
+        "aoMean": 0.8603,
+        "dilatedShellVoxels": 272
+      }
+    },
+    "thighR": {
+      "solidVoxels": 1453,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 1453,
+        "surfaceVoxels": 566,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2745,
+        "aoMean": 0.9159,
+        "dilatedShellVoxels": 929
+      }
+    },
+    "legR": {
+      "solidVoxels": 756,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 756,
+        "surfaceVoxels": 350,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2745,
+        "aoMean": 0.9276,
+        "dilatedShellVoxels": 689
+      }
+    },
+    "shoeR": {
+      "solidVoxels": 418,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 418,
+        "surfaceVoxels": 249,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2745,
+        "aoMean": 0.7701,
+        "dilatedShellVoxels": 470
+      }
+    },
+    "armR": {
+      "solidVoxels": 1624,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 1624,
+        "surfaceVoxels": 618,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2745,
+        "aoMean": 0.8753,
+        "dilatedShellVoxels": 1021
+      }
+    },
+    "sleeveR": {
+      "solidVoxels": 1627,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 1627,
+        "surfaceVoxels": 650,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2471,
+        "aoMean": 0.8869,
+        "dilatedShellVoxels": 1069
+      }
+    },
+    "handR": {
+      "solidVoxels": 133,
+      "thinFraction": 0.0,
+      "normals": {
+        "solidVoxels": 133,
+        "surfaceVoxels": 106,
+        "unitFrac": 1.0,
+        "outwardFrac": 1.0,
+        "aoMin": 0.2863,
+        "aoMean": 0.8603,
+        "dilatedShellVoxels": 272
+      }
+    }
+  },
+  "groundContact": {
+    "restLowestZ": 0.0,
+    "lowestPart": "shoeL",
+    "tolerance": 0.5,
+    "pass": true
+  },
+  "clips": {
+    "breeze": {
+      "lowestZ": 0.0,
+      "squashRange": [
+        1.0,
+        1.0
+      ],
+      "loopSeam": 0.0
+    }
+  },
+  "deformSelfTest": {
+    "samples": 200,
+    "maxError": 0.0,
+    "threshold": 1e-05,
+    "pass": true
+  },
+  "errors": [],
+  "warnings": [],
+  "ok": true
+}

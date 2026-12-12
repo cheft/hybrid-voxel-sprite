@@ -1,0 +1,23 @@
+{
+  "name": "wuxia",
+  "version": "1.0.0",
+  "description": "雁门秋 · Three.js WebGPU 体素武侠演武场",
+  "scripts": {
+    "test": "python3 tools/inverse.py && node tools/gates.cjs && node tools/controls.cjs",
+    "build": "node tools/build.js",
+    "start": "python3 -m http.server 8080",
+    "assets": "python3 tools/sculpt.py",
+    "format": "prettier --write src/*.js tools/*.js tools/*.cjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/ma-shan-zheng": "^5.3.2",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2"
+  }
+}
