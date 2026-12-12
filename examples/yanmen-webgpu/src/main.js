@@ -1,3 +1,4 @@
+import { beatAt, secondsAt, duration } from "./motion.js";
 import * as T from "three/webgpu";
 import { actor, V } from "./actor.js";
 import { score, effects, LOOP, CLASH } from "./combat.js";
@@ -179,7 +180,7 @@ async function start() {
       trauma = st.impact;
     const ang = yaw + 0.041 * Math.sin((time * Math.PI) / 3),
       rise = 0.135 + pitch + 0.052 * close - 0.036 * st.panorama;
-    const radius = (377 + 119 * st.panorama - 101 * close) * zoom;
+    const radius = (401 + 95 * st.panorama - 54 * close) * zoom;
     camera.fov = (360 / Math.PI) * Math.atan(0.245 * fit);
     const focus = 44 + st.panorama * 18 - 8 * close;
     const drift = 0.45 * trauma * Math.sin(time * 113);
@@ -239,14 +240,18 @@ async function start() {
   document.body.classList.add("live");
   window.ready = true;
   let last = performance.now();
+  document.addEventListener("visibilitychange", () => {
+    last = performance.now();
+  });
   const tick = async (now) => {
-    const dt = Math.max(0, Math.min((now - last) / 1000, 0.095));
+    // Count render time even on slow software adapters. Reset only after
+    // background suspension so the next frame does not skip the whole action.
+    const dt = Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
     if (!document.hidden && (playing || dirty)) {
       if (playing) {
-        const prev = t,
-          slow = t > 7.72 && t < 8.43 ? 0.53 : 1;
-        t = (t + dt * rate * slow) % LOOP;
+        const prev = t;
+        t = beatAt((secondsAt(t) + dt * rate) % duration);
         music.tick(prev, t, score(t).hits);
       }
       dirty = false;

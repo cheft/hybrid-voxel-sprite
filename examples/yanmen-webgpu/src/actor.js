@@ -32,7 +32,7 @@ import {
   transpose,
   mat3,
 } from "three/tsl";
-import rigs from "./rigs.json";
+import rigs from "./rigs.json" with { type: "json" };
 export const V = (...args) => new T.Vector3(...args);
 const { sin, cos, PI } = Math;
 async function unpack(str, size) {
@@ -224,54 +224,31 @@ export async function actor(scene, q, gl) {
     return ob;
   }
   function pose(t, state) {
-    const { x, air, strike, curl, hurt, advance, guard, absorb, lift, recoil } =
-        state,
-      s = side,
-      osc = sin((t * PI * 2) / 3 + (q ? 0 : 1)),
-      wind = 0.09 * sin(t * PI * 2) + 0.18 * strike + 0.25 * advance;
-    group.position.set(x, 0, air);
-    const yaw =
-      s *
-      (0.85 +
-        0.22 * strike -
-        0.57 * curl -
-        0.38 * absorb -
-        0.34 * hurt +
-        0.24 * guard);
-    const h =
-      23 +
-      osc * 0.65 -
-      2.1 * strike -
-      3 * curl -
-      2 * absorb +
-      1.3 * lift -
-      2 * hurt +
-      2 * advance +
-      air * 0.05;
-    const hip = V(
-      (strike * 4 - hurt * 5 - 4 * curl - 2 * absorb - 3 * recoil) * s,
-      0,
-      h,
-    );
-    const torso = place(
-      "body",
-      hip,
+    const {
+      x,
+      air,
+      shift,
+      height,
       yaw,
-      0.1 +
-        0.14 * strike -
-        0.18 * curl -
-        0.16 * absorb -
-        0.16 * recoil -
-        0.36 * hurt +
-        0.08 * advance,
-      0.08 * s,
-    );
+      pitch,
+      strike,
+      hurt,
+      recoil,
+      jump,
+      advance,
+    } = state;
+    const s = side,
+      breath = 0.28 * sin((t * PI * 2) / 3);
+    const wind = 0.055 * sin((t * PI * 2) / 3) + 0.19 * strike + 0.23 * advance;
+    group.position.set(x, 0, air);
+    const hip = V(s * (shift - 2 * hurt), 0, height + breath);
+    const torso = place("body", hip, s * yaw, pitch - 0.09 * hurt, 0.04 * s);
     const world = (m, v) => v.applyQuaternion(m.quaternion).add(m.position);
     const head = place(
       "head",
       world(torso, V(0, -1, 21)),
-      s * (1.04 - 0.06 * curl),
-      -0.035 + 0.12 * strike - 0.24 * hurt,
+      s * (1.18 + 0.04 * strike),
+      0.04 + 0.04 * strike - 0.12 * hurt + 0.08 * jump,
     );
     place(
       "hair",
@@ -293,21 +270,22 @@ export async function actor(scene, q, gl) {
       const front = o === 1;
       const suffix = o * s === 1 ? "L" : "R";
       const start = hip.clone().add(V(o * s * 3, o * 2, -4));
-      const stepCycle = sin(
-        (t - 13.26) * Math.PI * 3.6 + (front ? 0 : Math.PI),
-      );
+      const step = front ? state.front : state.back;
       const foot = V(
-        s *
-          (o * (17 + 2 * strike - 5 * advance) +
-            3 * strike +
-            advance * stepCycle * 5),
+        s * (o * (q ? 17 : 16) + step.offset + (front ? -1 : -1.5) * jump),
         o * 5,
-        2 + (front ? air * 0.3 : 0) + advance * (stepCycle + 1) * 2.5,
+        2 + step.lift + (front ? 3.7 : 1.2) * jump,
       );
       const knee = start
         .clone()
         .lerp(foot, 0.49)
-        .add(V(s * (front ? 4 : 3), front ? 1 : -5, front ? -1 : 1));
+        .add(
+          V(
+            s * (front ? 5 + 3.8 * jump : 3),
+            front ? 1 : -5,
+            (front ? -1 : 1) + jump * (front ? 1.8 : 0),
+          ),
+        );
       bone("thigh" + suffix, start, knee, 12);
       bone("leg" + suffix, knee, foot.clone().add(V(0, 0, 2.27)), 12);
       for (const part of [parts["thigh" + suffix], parts["leg" + suffix]]) {
@@ -317,45 +295,15 @@ export async function actor(scene, q, gl) {
       }
       place("shoe" + suffix, foot, s * (front ? 1.4 : 0.38));
       const shoulder = world(torso, V(o * s * 9, 0, 16));
-      // Circular wind-up: open, lower the weight, scoop at the waist, push.
-      // During the catch the palms flank the turning core instead of occluding it.
-      const reach = front
-        ? 18 + 10 * strike - 5 * hurt + 6 * guard
-        : 8 + 17 * strike - 4 * guard;
-      const palm = hip
-        .clone()
-        .add(
-          V(
-            reach * s,
-            front ? 0 : -12,
-            front
-              ? 17 + osc + 3 * guard - hurt * 5
-              : 10 + 4 * strike + 10 * guard + 4 * hurt,
-          ),
-        );
-      const pull = hip
-        .clone()
-        .add(V(s * (front ? 11 : 1), front ? -9 : -16, front ? 13 : 6));
-      palm.lerp(pull, curl);
-      palm.z += lift * (front ? 9 : 4);
-      palm.x += s * lift * (front ? 3 : -6);
-      if (absorb) {
-        const angle = (t - 3.35) * 3.6 + (front ? 0 : PI);
-        const orbit = hip
-          .clone()
-          .add(
-            V(
-              s * (6 + 9 * cos(angle)),
-              -13 + 2 * cos(angle),
-              10 + 8 * sin(angle),
-            ),
-          );
-        palm.lerp(orbit, absorb);
-      }
+      const [forward, depth, up, wrist] = front ? state.lead : state.rear;
+      const palm = hip.clone().add(V(s * forward, depth, up));
+      // Reserve a slight bend on extension and avoid stretching the forearm.
+      const reach = palm.clone().sub(shoulder).clampLength(0, 24.5);
+      palm.copy(shoulder).add(reach);
       const len = palm.distanceTo(shoulder);
       const bend = Math.sqrt(Math.max(2, 12 * 12 - (len * len) / 4));
       const axis = palm.clone().sub(shoulder).normalize();
-      const pole = V(s * (-0.6 + strike * 0.55), o * 0.85, -1);
+      const pole = V(s * (-0.87 + strike * 0.65), o * 0.68, -1.24);
       pole.addScaledVector(axis, -pole.dot(axis)).normalize();
       const elbow = shoulder
         .clone()
@@ -366,9 +314,9 @@ export async function actor(scene, q, gl) {
       place(
         "hand" + suffix,
         palm,
-        s * (1.35 - 0.84 * curl),
-        -0.1 + o * curl * 0.9 + o * absorb * 0.86,
-        s * (-0.14 + lift * 0.43),
+        s * (1.47 - 0.32 * Math.abs(wrist)),
+        wrist,
+        -s * (0.08 + 0.12 * wrist),
       );
       hands.push(palm.clone().add(group.position));
     }

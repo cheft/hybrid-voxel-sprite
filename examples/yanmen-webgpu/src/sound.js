@@ -62,6 +62,12 @@ export function sound() {
         play(1730, 67, 0.83, 2.4, true);
         play(82, 28, 0.47, 2, false, 0.23);
       }
+      for (const t of [1.27, 2.75, 6.59, 7.88, 13.74, 17.12]) {
+        if (crossed(t)) {
+          play(117, 46, 0.36, 0.28);
+          play(670, 190, 0.23, 0.19, true);
+        }
+      }
       for (const t of hits)
         if (crossed(t)) {
           play(172, 37, 0.8, 0.68);
@@ -72,11 +78,11 @@ export function sound() {
         0.32, 1.36, 2.6, 3.48, 5.61, 6.74, 8.46, 13.36, 14.42, 15.02, 16.02,
         16.64,
       ])
-        if (crossed(t)) play(340, 2400, 0.36, 1.07, true);
+        if (crossed(t)) play(340, 2400, 0.34, 0.48, true);
       for (const t of [1.68, 6.16, 6.99])
         if (crossed(t)) {
-          play(241, 48, 0.4, 1.55);
-          play(700, 82, 0.75, 2.1, true);
+          play(241, 48, 0.4, 0.83);
+          play(700, 82, 0.7, 1.1, true);
         }
       for (const t of [
         2.74, 3.34, 3.93, 4.48, 4.92, 5.36, 5.7, 8.56, 8.79, 9.24, 9.93, 10.43,

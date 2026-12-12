@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "雁门秋 · Three.js WebGPU 体素武侠演武场",
   "scripts": {
-    "test": "python3 tools/inverse.py && node tools/gates.cjs && node tools/controls.cjs",
+    "test": "node tools/motion-test.js && python3 tools/inverse.py && node tools/gates.cjs && node tools/controls.cjs",
     "build": "node tools/build.js",
     "start": "python3 -m http.server 8080",
     "assets": "python3 tools/sculpt.py",

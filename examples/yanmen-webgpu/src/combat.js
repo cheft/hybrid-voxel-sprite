@@ -1,3 +1,4 @@
+import { stance, RANGE, beatAt, secondsAt, duration } from "./motion.js";
 import * as T from "three/webgpu";
 import { cubes, halo, random, tau } from "./world.js";
 import { V } from "./actor.js";
@@ -14,60 +15,9 @@ const hits = [3.46, CLASH, 14.04, 14.69, 15.23, 15.51, 16.27];
 export function score(t) {
   const s = (a, b) => ease(t, a, b),
     p = (a, b, c, d) => s(a, b) - s(c, d);
-  const close = p(13.26, 14.04, 16.48, 17.45);
-  const absorb = p(3.34, 4.16, 5.48, 5.96);
-  const recoil = p(CLASH, 8.51, 8.81, 9.89);
-  const advance = p(13.25, 13.56, 13.83, 14.12) + p(16.5, 16.86, 17.03, 17.44);
-  const qhit = p(15.51, 15.66, 15.82, 16.22);
-  const mhit = p(14.66, 14.8, 14.94, 15.32);
-  const q = {
-    x:
-      -84 +
-      57 * close -
-      14 * recoil -
-      12 * qhit +
-      7 * p(14.39, 14.7, 14.91, 15.26),
-    air: 13 * p(6.71, 7.12, 7.24, 7.92),
-    advance,
-    recoil,
-    absorb: 0,
-    lift: p(0.12, 0.59, 0.62, 1.19) + p(5.84, 6.12, 6.14, 6.59),
-    curl:
-      p(0.38, 1.22, 1.44, 1.72) +
-      p(5.97, 6.61, 6.74, 7.03) +
-      p(14.18, 14.39, 14.47, 14.7),
-    strike:
-      p(1.43, 1.71, 2.23, 3.33) +
-      p(6.73, 7.02, 7.99, 8.4) +
-      p(13.8, 14.06, 14.12, 14.33) +
-      p(14.49, 14.71, 14.82, 15.24) +
-      p(16.02, 16.3, 16.36, 16.66),
-    guard: 0.6 * p(3.17, 3.89, 5.32, 5.95) + p(15, 15.23, 15.3, 15.61),
-    hurt: qhit + 0.54 * recoil,
-  };
-  const m = {
-    x:
-      84 -
-      56 * close +
-      7 * p(3.39, 3.96, 5.82, 6.21) +
-      15 * recoil +
-      14 * mhit -
-      8 * p(15.21, 15.49, 15.8, 16.12),
-    air: 16 * p(16.53, 16.93, 17, 17.43),
-    advance,
-    recoil,
-    absorb,
-    lift: p(2.24, 2.62, 2.66, 3.14) + 0.48 * p(5.27, 5.63, 5.71, 6.12),
-    curl: p(5.39, 5.81, 5.91, 6.2) + p(14.79, 15.05, 15.11, 15.24),
-    strike:
-      0.35 * p(2.76, 3.18, 3.34, 3.76) +
-      p(5.9, 6.19, 7.36, 8.38) +
-      p(14.99, 15.27, 15.36, 15.52) +
-      p(15.36, 15.55, 15.69, 16.16) +
-      0.5 * p(16.04, 16.28, 16.36, 16.5),
-    guard: p(2.25, 3.04, 3.32, 3.85) + p(13.7, 14.03, 14.64, 14.82),
-    hurt: mhit + 0.51 * recoil + 0.3 * p(3.42, 3.68, 3.81, 4.21),
-  };
+  const close = p(13.22, 14, 16.47, 17.45);
+  const q = stance(t, true),
+    m = stance(t, false);
   return {
     q,
     m,
@@ -277,6 +227,41 @@ export function effects(scene, fighters) {
       -Math.atan2(d.z, Math.hypot(d.x, d.y)),
     );
   }
+  // Bake only hand positions. The short curved traces match the articulated
+  // poses even when scrubbing, changing speed or missing a frame.
+  const hz = 90;
+  const trails = fighters.map((fighter, i) =>
+    Array.from({ length: Math.ceil(duration * hz) + 1 }, (_, j) => {
+      const t = beatAt(j / hz);
+      return fighter.pose(t, stance(t, !i));
+    }),
+  );
+  function handTrail(t, i) {
+    const frame = Math.floor(secondsAt(t) * hz);
+    for (const hand of [0, 1]) {
+      const track = trails[i];
+      for (let j = 0; j < Math.min(9, frame); j++) {
+        const a = track[frame - j][hand],
+          b = track[frame - j - 1][hand];
+        const strength = sat((a.distanceTo(b) - 0.62) / 1.6) * (1 - j / 9);
+        if (strength < 0.11) continue;
+        const offset = V(0, -2, 2);
+        line(
+          a.clone().add(offset),
+          b.clone().add(offset),
+          strength * 1.48,
+          i ? ice : gold,
+        );
+        offset.z += 2;
+        line(
+          a.clone().add(offset),
+          b.clone().add(offset),
+          strength * 0.57,
+          i ? mint : sun,
+        );
+      }
+    }
+  }
   const rng = random(76),
     dust = Array.from({ length: 200 }, () => [rng(), rng(), rng(), rng()]);
   return (t, state, hands, actors) => {
@@ -322,20 +307,20 @@ export function effects(scene, fighters) {
             -u * 0.45,
           );
       }
+      handTrail(t, i);
+      // Gather sparks at the striking palm; leave the chest and guard visible.
       if (k > 0.03)
-        for (let j = 0; j < 75; j++) {
-          let u = j / 75,
-            b = t * 8 + u * 8,
-            r = (1 - u) * 8 + 2;
-          const v = hands[i][0].clone().lerp(p, u);
-          v.x += s * 4;
+        for (let j = 0; j < 34; j++) {
+          const u = (j / 34 + t * 1.6) % 1,
+            theta = j * 2.4 + t * 5,
+            r = (1 - u) * 8;
           add(
-            v.x + r * sin(b) * 0.6,
-            v.y + r * cos(b),
-            v.z + r * sin(b),
-            0.8 * k,
-            0.8 * k,
-            0.85 * k,
+            p.x + s * (2 + r * Math.cos(theta)),
+            p.y - 3 + u * 2,
+            p.z + 1 + r * Math.sin(theta),
+            0.82 * k,
+            0.6 * k,
+            0.82 * k,
             i ? ice : sun,
           );
         }
@@ -347,7 +332,7 @@ export function effects(scene, fighters) {
     const cx = m.x - 38 + (belly.x - (m.x - 38)) * drawIn,
       cz = 40 + (belly.z - 40) * drawIn;
     const center = V(0, -3, 44);
-    const end = V(38, -3, 40);
+    const end = V(RANGE - 43, -3, 40);
     const bellyFx = belly.clone().add(V(-1, -5, 0));
 
     const live = t < 4.65 ? 0 : 2;
@@ -563,16 +548,67 @@ export function effects(scene, fighters) {
     }
     const age = t - CLASH;
     const burst = ease(age, -0.02, 0.08) * (1 - ease(age, 0.09, 0.81));
-    const melee = t > 13 && t < 17;
-    const px = melee ? (t < 15 ? m.x - 12 : t < 16 ? q.x + 12 : 0) : 0;
+    const exchange = t > 13 && t < 17;
+    // The fighters keep their distance in the last exchange. Each burst travels
+    // across the intervening space, then stops at the other guard.
+    let px = 0;
+    if (exchange) {
+      for (const [from, release, contact, z] of [
+        [0, 13.84, 14.04, 40],
+        [0, 14.47, 14.69, 34],
+        [1, 15.04, 15.23, 41],
+        [1, 15.34, 15.51, 35],
+        [0, 16.05, 16.27, 39],
+        [1, 16.05, 16.27, 39],
+      ]) {
+        if (t < release || t > contact + 0.34) continue;
+        const side = from ? -1 : 1,
+          dest = contact === 16.27 ? 0 : from ? q.x + 20 : m.x - 20;
+        if (t >= contact) px = dest;
+        const u = sat((t - release) / (contact - release));
+        const origin = hands[from][1],
+          fade = 1 - ease(t, contact, contact + 0.12);
+        if (fade < 0.01) continue;
+        for (let j = 0; j < 38; j++) {
+          const a = j / 37 - 0.5,
+            bow = 1 - 4 * a * a;
+          const x = origin.x + (dest - origin.x) * u - side * (1 - bow) * 8 * u;
+          const y = -6 + 5 * bow;
+          const h = z + a * 29 * (0.4 + 0.6 * u);
+          const color = from ? ice : gold;
+          put(
+            x,
+            y,
+            h,
+            (0.47 + 1.04 * bow) * fade,
+            1.2,
+            0.96,
+            from ? mint : sun,
+          );
+          add(x - side * 3, y, h, 0.8 * fade, 0.58, 0.77, color);
+          if (j % 3 === 0) {
+            const len = 2 + 11 * bow * (0.5 + 0.5 * cos(j * 2 + t * 13));
+            add(
+              x - side * (6 + len * 0.55),
+              y,
+              h,
+              len * fade,
+              0.64,
+              0.44,
+              color,
+            );
+          }
+        }
+      }
+    }
     spot(
       blast,
       px,
       -17,
-      melee ? 39 : 44,
-      melee ? 80 : 168,
-      melee ? 76 : 145,
-      melee ? impact : burst * 1.55,
+      exchange ? 39 : 44,
+      exchange ? 80 : 168,
+      exchange ? 76 : 145,
+      exchange ? impact : burst * 1.55,
     );
     spot(floorFlash, 0, 0, 0.2, 228, 180, burst * 0.95);
     if (age >= 0 && age < 1.33) {
@@ -622,20 +658,23 @@ export function effects(scene, fighters) {
         );
       }
     }
-    if ((age >= 0 && age < 2.3) || (melee && impact > 0.03))
+    if ((age >= 0 && age < 2.3) || (exchange && impact > 0.03))
       for (const [a, b, c, d] of dust) {
         const theta = tau * a,
-          life = melee ? impact : sat(1 - age / (0.48 + 1.78 * d));
+          life = exchange ? impact : sat(1 - age / (0.48 + 1.78 * d));
         if (life < 0.02) continue;
-        const r = melee
+        const r = exchange
           ? 38 * b
           : (1 + age * (93 + 94 * b)) * Math.sqrt(1 - c * c);
         const x = px + r * cos(theta),
-          z = (melee ? 39 : 44) + r * sin(theta) - (melee ? 0 : age * age * 30);
+          z =
+            (exchange ? 39 : 44) +
+            r * sin(theta) -
+            (exchange ? 0 : age * age * 30);
         if (z < 0.3) continue;
         add(
           x,
-          (d - 0.5) * (melee ? 18 : r * 0.7),
+          (d - 0.5) * (exchange ? 18 : r * 0.7),
           z,
           (3 + 14 * c) * life,
           1.3 * life,
